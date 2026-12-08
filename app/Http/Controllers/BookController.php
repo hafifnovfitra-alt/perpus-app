@@ -20,6 +20,46 @@ class BookController extends Controller
     ]);
 }
 
+    /**
+     * Endpoint JSON untuk live search buku (dipanggil oleh Axios).
+     */
+    public function search(Request $request)
+    {
+        // Kata kunci dibaca dari alamat, misalnya /books/search?q=laravel
+        $kataKunci = $request->query('q', '');
+
+        // Kondisi judul, pengarang, atau penerbit dikelompokkan dalam satu function,
+        // lalu diambil maksimal 10 baris dengan kolom yang diperlukan saja
+        $books = Book::where(function ($query) use ($kataKunci) {
+            $query->where('judul', 'like', "%{$kataKunci}%")
+                ->orWhere('pengarang', 'like', "%{$kataKunci}%")
+                ->orWhere('penerbit', 'like', "%{$kataKunci}%");
+        })
+            ->latest()
+            ->limit(10)
+            ->get(['id', 'kode_buku', 'judul', 'pengarang', 'penerbit', 'stok']);
+
+        // response()->json() mengirim data mentah (JSON), bukan halaman Inertia
+        return response()->json($books);
+    }
+
+    /**
+     * Endpoint JSON untuk validasi realtime: apakah kode buku masih tersedia?
+     */
+    public function cekKode(Request $request)
+    {
+        // Kode buku yang sedang diketik, misalnya /books/cek-kode?kode_buku=BK-101
+        $kodeBuku = $request->query('kode_buku', '');
+
+        // Apakah sudah ada buku yang memakai kode ini?
+        $sudahDipakai = Book::where('kode_buku', $kodeBuku)->exists();
+
+        // Dibalas sebagai JSON, misalnya {"tersedia":true}
+        return response()->json([
+            'tersedia' => ! $sudahDipakai,
+        ]);
+    }
+
     public function create()
     {
         return inertia('Books/Create');

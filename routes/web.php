@@ -18,10 +18,18 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    Route::resource('members', MemberController::class);
-  
-    
 
+    // Route AJAX (JSON) HARUS ditulis DI ATAS Route::resource
+    Route::get('books/search', [BookController::class, 'search'])
+        ->name('books.search');
+    Route::get('books/cek-kode', [BookController::class, 'cekKode'])
+        ->name('books.cek-kode');
+    Route::get('members/search', [MemberController::class, 'search'])
+        ->name('members.search');
+    Route::get('members/cek-nis', [MemberController::class, 'cekNis'])
+        ->name('members.cek-nis');
+
+    Route::resource('members', MemberController::class);
     Route::resource('books', BookController::class);
 });
 

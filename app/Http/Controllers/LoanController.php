@@ -61,6 +61,17 @@ class LoanController extends Controller
             'book_id.exists' => 'Buku yang dipilih tidak ditemukan.',
         ]);
 
+        // Tugas 3: satu anggota maksimal 3 buku yang sedang dipinjam
+        $sedangDipinjam = Loan::where('member_id', $validated['member_id'])
+            ->where('status', 'dipinjam')
+            ->count();
+
+        if ($sedangDipinjam >= 3) {
+            return back()->withErrors([
+                'member_id' => 'Anggota ini sudah meminjam 3 buku. Kembalikan salah satu dulu sebelum meminjam lagi.',
+            ]);
+        }
+
         // 2. Periksa stok di server. Dropdown hanya menampilkan buku bersetok,
         //    tetapi stok bisa habis sesaat setelah halaman dibuka petugas lain.
         $book = Book::findOrFail($validated['book_id']);
